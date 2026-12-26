@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1730">
+  <meta name="description" content="Pip's Big Day — a tiny, original platform adventure. Run, jump, stomp and grab the flag across three hand-built worlds.">
+  <title>Pip's Big Day — A Tiny Platform Adventure</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314233e'/%3E%3Cpath d='M12 38c0-15 9-25 21-25s19 8 20 20c0 4-2 7-6 7H12z' fill='%23ef4b3f'/%3E%3Cpath d='M12 38h46c2 5-2 9-8 9H20c-5 0-8-4-8-9z' fill='%23c9312e'/%3E%3Ccircle cx='34' cy='30' r='4.5' fill='%23ffe4ad'/%3E%3Cpath d='M26 50h20v7H26z' fill='%23ffd166'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/lilita-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <main class="shell" aria-label="Pip's Big Day game">
+      <header class="hud" aria-label="Game status">
+        <div class="hud-brand" aria-hidden="true">
+          <span class="brand-badge">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+              <path d="M4 19C4 10 9 4 16.5 4S27 8.6 28 16c0 2.4-1.4 4-3.8 4H4z" fill="#ef4b3f"/>
+              <path d="M4 19h24c1 3-1.6 5.4-5 5.4H9.5C6.9 24.4 4.8 22.2 4 19z" fill="#c9312e"/>
+              <circle cx="17" cy="14.6" r="2.6" fill="#ffe4ad"/>
+              <path d="M11.5 26.5h10v2.8h-10z" fill="#ffd166"/>
+            </svg>
+          </span>
+          <span class="brand-text">Pip's Big Day</span>
+        </div>
+
+        <div class="hud-stats" role="group" aria-label="Score and status">
+          <div class="stat stat-score">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" id="score">000000</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Coins</span>
+            <span class="stat-value stat-value--coins"><i class="coin-dot" aria-hidden="true"></i><span id="coins">00</span></span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">World</span>
+            <span class="stat-value" id="world">1-1</span>
+          </div>
+          <div class="stat stat-time" id="timeStat">
+            <span class="stat-label">Time</span>
+            <span class="stat-value" id="time">180</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Lives</span>
+            <span class="stat-value stat-value--lives" id="lives" aria-label="3 lives">♥♥♥</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P)" disabled>
+            <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.4" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.4" fill="currentColor"/></svg>
+            <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.6c0-1.1 1.2-1.8 2.2-1.2l9 6.4c.8.6.8 1.8 0 2.4l-9 6.4c-1 .7-2.2 0-2.2-1.2V5.6z" fill="currentColor"/></svg>
+          </button>
+          <button id="soundBtn" class="icon-btn" type="button" aria-label="Mute sound" title="Sound (M)">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4c.7-.6 1.8-.1 1.8.9v11.4c0 1-1.1 1.5-1.8.9l-4.8-4.1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4c.7-.6 1.8-.1 1.8.9v11.4c0 1-1.1 1.5-1.8.9l-4.8-4.1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z" fill="currentColor"/><path d="M16.5 9l5 6M21.5 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="screen" id="screen">
+        <canvas id="game" width="1600" height="900" aria-label="Gameplay area: Pip's Big Day platformer"></canvas>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <section class="overlay title-overlay" id="titleOverlay" aria-labelledby="gameTitle">
+          <div class="title-card">
+            <span class="eyebrow"><span class="eyebrow-star" aria-hidden="true">★</span> A tiny platform adventure</span>
+            <h1 id="gameTitle">
+              <span class="title-kicker">Pip's</span>
+              <span class="title-main">Big Day<span class="title-bang">!</span></span>
+            </h1>
+            <p class="lede">Run, jump and stomp through three pocket-sized worlds. Grab the flag, save the day, be home in time for lunch.</p>
+            <div class="title-cta">
+              <button id="startBtn" class="btn btn-primary" type="button">
+                <span>Start Game</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="title-facts" aria-label="Game facts">
+                <span><b>3</b> worlds</span>
+                <i aria-hidden="true"></i>
+                <span><b>3</b> lives</span>
+                <i aria-hidden="true"></i>
+                <span><b>0</b> downloads</span>
+              </div>
+            </div>
+            <div class="key-row desktop-keys" aria-label="Controls">
+              <span class="key-item"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd><em>Move</em></span>
+              <span class="key-item"><kbd class="kbd-wide">Space</kbd><em>Jump</em></span>
+              <span class="key-item"><kbd class="kbd-wide">Shift</kbd><em>Run</em></span>
+              <span class="key-item"><kbd>P</kbd><em>Pause</em></span>
+            </div>
+            <p class="touch-hint">Tap <b>Start Game</b>, then use the buttons below to move, jump and run.</p>
+          </div>
+        </section>
+
+        <section class="overlay center-overlay hidden" id="pauseOverlay" aria-labelledby="pauseTitle" aria-hidden="true">
+          <div class="dialog pause-dialog">
+            <span class="eyebrow">Take five</span>
+            <h2 id="pauseTitle">Paused</h2>
+            <p class="dialog-sub">Pip will wait right here.</p>
+            <div class="dialog-actions">
+              <button id="resumeBtn" class="btn btn-primary" type="button">Resume</button>
+              <button id="restartBtn" class="btn btn-ghost" type="button">Restart level</button>
+              <button id="quitBtn" class="btn btn-text" type="button">Back to title</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="overlay center-overlay hidden" id="resultOverlay" aria-labelledby="resultTitle" aria-hidden="true">
+          <div class="dialog result-dialog">
+            <div class="result-badge" id="resultBadge" aria-hidden="true">★</div>
+            <span class="eyebrow" id="resultEyebrow">Level clear</span>
+            <h2 id="resultTitle">Course Clear!</h2>
+            <p class="dialog-sub" id="resultSub">Meadow Morning</p>
+            <div class="result-stats" id="resultStats"></div>
+            <div class="dialog-actions result-actions">
+              <button id="resultPrimary" class="btn btn-primary" type="button">Next Level</button>
+              <button id="resultSecondary" class="btn btn-text" type="button">Back to title</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <p class="rotate-hint" aria-hidden="true"><span>↻</span> Turn your phone sideways for a bigger view</p>
+
+    <footer class="foot">
+      <div class="foot-hints desktop-keys" aria-hidden="true">
+        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>Shift</kbd> Run</span>
+        <span><kbd>P</kbd> Pause</span>
+        <span><kbd>M</kbd> Sound</span>
+      </div>
+      <p class="foot-note">An original pocket platformer · Canvas &amp; care</p>
+    </footer>
+
+    <div class="touch" id="touchControls" aria-label="Touch controls">
+      <div class="touch-group touch-move">
+        <button class="touch-btn" type="button" data-control="left" aria-label="Move left">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="touch-btn" type="button" data-control="right" aria-label="Move right">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="touch-group touch-actions">
+        <div class="touch-action-wrap">
+          <button class="touch-btn touch-btn--small" type="button" data-control="run" aria-label="Run">
+            <span class="touch-letter">B</span>
+          </button>
+          <span class="touch-caption">Run</span>
+        </div>
+        <div class="touch-action-wrap">
+          <button class="touch-btn touch-btn--jump" type="button" data-control="jump" aria-label="Jump">
+            <span class="touch-letter">A</span>
+          </button>
+          <span class="touch-caption">Jump</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">Pip needs JavaScript enabled to play. Please turn it on and refresh.</div>
+  </noscript>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
